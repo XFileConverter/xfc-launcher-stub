@@ -1,0 +1,50 @@
+# Push a tag vX.Y.Z (matching Cargo.toml's version) to publish:
+#   xfc-launcher-<target>.exe   console stub   (xfc-cli.exe)
+#   xfc-launcherw-<target>.exe  windowed stub  (GUI entry points)
+#   SHA256SUMS, plus a build provenance attestation.
+# The registry's runtime.toml then names the version, and `xfc modules update` installs it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: windows-latest
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    env:
+      TARGET: x86_64-pc-windows-msvc
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Check the version
+        run: |
+          version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "::error::tag $GITHUB_REF_NAME, Cargo.toml $version"; exit 1; }
+      - name: Test
+        run: cargo test --release
+      - name: Build
+        run: |
+          rustup target add "$TARGET"
+          mkdir dist
+          cargo build --release --target "$TARGET"
+          cp "target/$TARGET/release/xfc-launcher.exe" "dist/xfc-launcher-$TARGET.exe"
+          cargo build --release --target "$TARGET" --features windowed
+          cp "target/$TARGET/release/xfc-launcher.exe" "dist/xfc-launcherw-$TARGET.exe"
+          cd dist && sha256sum *.exe > SHA256SUMS && cat SHA256SUMS && ls -l
+      - uses: actions/attest@v4
+        with:
+          subject-path: dist/*.exe
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --generate-notes --title "$GITHUB_REF_NAME" --latest

@@ -1,0 +1,19 @@
+[package]
+name = "xfc-launcher"
+version = "0.1.0"
+edition = "2024"
+description = "Native launcher of an XFileConverter folder (xfc-cli.exe): starts the entry point named in state/launch.ptr"
+license = "MIT"
+repository = "https://github.com/XFileConverter/xfc-launcher-stub"
+publish = false
+
+[features]
+# GUI entry points: no console window (windows_subsystem = "windows"), started with pythonw.exe
+windowed = []
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+panic = "abort"
+strip = true
