@@ -15,9 +15,10 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Windows is the platform the stub is shipped for; the others run the same tests
-        # through the Unix code path (exec)
-        os: [windows-latest, ubuntu-latest, macos-latest]
+        # Windows is the platform the stub is shipped for; Ubuntu runs the same tests through
+        # the Unix code path (exec). No macOS: the stub isn't shipped there, and its runners
+        # are scarce.
+        os: [windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
