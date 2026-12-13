@@ -1,6 +1,6 @@
 [package]
 name = "xfc-launcher"
-version = "0.1.0"
+version = "1.0.0"
 edition = "2024"
 description = "Native launcher of an XFileConverter folder (xfc-cli.exe): starts the entry point named in state/launch.ptr"
 license = "MIT"
